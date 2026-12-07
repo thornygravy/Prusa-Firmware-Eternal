@@ -30,15 +30,22 @@ come from upstream and have not been built or tested here.
 
 ## What is different from Prusa's firmware
 
-- SD-card **EEPROM backup / restore** and compatibility with OctoPrint's Marlin EEPROM Editor
-- **Junction deviation** (`M205 J`), `M290` live Z babystep, settings that stick through `M500`/`M501`/`M502`
-- Optimisations in the planner and elsewhere to free flash and CPU time
-- A **`NO_MMU` build** for printers without an MMU (about 20 KB smaller)
-- **Experimental** ZV input shaping (`M593`), off unless you turn it on
-- English only, honest version numbers (3.14.1-*commit count*), extra `M115` capability lines
+| Change | Default |
+|---|---|
+| SD-card **EEPROM backup / restore** (Settings, last entry), works with OctoPrint's Marlin EEPROM Editor | on |
+| **Junction deviation** (`M205 J`) | off |
+| **Settings that stick**: `M500`/`M501`/`M502` also handle junction deviation and input shaping | on |
+| **`M290 Z`** live babystep from G-code | on |
+| **Experimental ZV input shaping** (`M593`) | off at boot |
+| **No-MMU build**: all MMU code removed, about 20 KB smaller | separate hex files |
+| **"Print from host"** menu entry for OctoPrint (replaces "Set Ready") | on |
+| **Linear Advance K** in the Tune menu | on |
+| **PETG preheat 250 C** (stock is 230 C) | on, `_stock_temps` files keep 230 C |
+| Planner speedup, small bug fixes, extra `M115` capability lines | on |
+| English only, version number = 3.14.1-*commit count* | |
 
-[CUSTOM_CHANGES.md](CUSTOM_CHANGES.md) has the full list, which hex file to pick, what has and has not been tested
-on a real printer, and credits. Read it before flashing.
+See [CUSTOM_CHANGES.md](CUSTOM_CHANGES.md) for full details, which hex file to pick, and what has and has not been
+tested on a real printer. Read it before flashing.
 
 ## Getting the firmware
 
@@ -86,8 +93,8 @@ After installing git and a recent version of python 3 all you have to do is:
 Fork-specific options:
 
 - `-DNO_MMU=ON`: build without MMU2/MMU3 code (only for printers without an MMU).
-- Input shaping is compiled in by default. To leave it out completely, comment out `#define INPUT_SHAPING` in
-  `Firmware/Configuration_adv.h`.
+- `-DCUSTOM_COMPILE_OPTIONS="-DNO_INPUT_SHAPING"`: leave input shaping out completely.
+- `-DCUSTOM_COMPILE_OPTIONS="-DSTOCK_PET_TEMP"`: keep Prusa's 230 C PETG preheat. Flags can be combined, separated by spaces.
 - Diagnostic build: `-DCUSTOM_COMPILE_OPTIONS="-DDEBUG_ISR_LOAD -DDEBUG_STACK_MONITOR"`.
 
 #### Detailed CMake guide

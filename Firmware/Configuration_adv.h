@@ -178,8 +178,10 @@
 //  - Homing and probing are never shaped, and every move waits for the echoes of the previous one.
 //  - Costs RAM (2 x SHAPING_QUEUE_SIZE x 2 B) and stepper ISR time while it is on.
 // To leave it out completely, comment the next line: the firmware is then identical to a build
-// without this code.
+// without this code. (Build flag: -DNO_INPUT_SHAPING does the same without editing this file.)
+#ifndef NO_INPUT_SHAPING
 #define INPUT_SHAPING
+#endif
 //#define SHAPING_QUEUE_SIZE 160 // echoes buffered per axis (2 B each); must cover (step rate x half ringing period)
 
 // MS1 MS2 Stepper Driver Microstepping mode table

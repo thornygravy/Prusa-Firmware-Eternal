@@ -551,7 +551,11 @@
 #define PP_PREHEAT_HOTEND_TEMP 254
 #define PP_PREHEAT_HPB_TEMP 100
 
+#ifdef STOCK_PET_TEMP
+#define PET_PREHEAT_HOTEND_TEMP 230 // Prusa's original value (build flag -DSTOCK_PET_TEMP)
+#else
 #define PET_PREHEAT_HOTEND_TEMP 250 // Prusament PETG (PrusaSlicer 2.9.3 profile)
+#endif
 #define PET_PREHEAT_HPB_TEMP 85
 
 #define FLEX_PREHEAT_HOTEND_TEMP 240

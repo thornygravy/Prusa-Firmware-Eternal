@@ -18,6 +18,7 @@ Base: upstream commit `f3e0dfd` (the 3.14.1 release plus 59 later upstream commi
 | `MK3S+_custom_no_shaping.hex` | Everything below **except** input shaping. Start here. |
 | `MK3S+_custom_SHAPING_experimental.hex` | The same plus experimental input shaping (off at boot). |
 | `MK3S+_custom_DIAGNOSTIC.hex` | Shaping build plus the ISR load meter and stack monitor, for testing. |
+| `MK3S+_custom_no_shaping_stock_temps.hex`, `..._no_shaping_noMMU_stock_temps.hex` | The no-shaping builds with Prusa's original PETG preheat (230 C instead of 250 C). Built with `-DSTOCK_PET_TEMP`; other combinations can be built the same way. |
 | `..._noMMU.hex` variants | The same builds with all MMU2/MMU3 code compiled out (about 20 KB smaller). Only for printers **without** an MMU. |
 
 English only (these are the single-language builds). Settings are kept in the printer's EEPROM and flashing does
@@ -33,7 +34,7 @@ Flash and RAM costs were measured on the MK3S English build (about 236.3 KB of t
 | **Junction deviation**, `M205 J<mm>` (GRBL/Marlin cornering model instead of the X/Y jerk check). `J0` = stock jerk logic, bit for bit. `M500` stores it (see "Settings that stick" below). Typical 0.008 to 0.025. | off (`J0`) | +1.3 KB |
 | **Linear Advance K in the Tune menu** (`LA_LIVE_K`, already in upstream but disabled). | on | +0.5 KB |
 | **"Print from host"** replaces "Set Ready" and sends `//action:start`, which OctoPrint 1.5+ handles (`REPLACE_SETREADY`). | on | about 0 |
-| **PETG preheat 250 C** (was 230) to match the Prusament PETG profile. | on | 0 |
+| **PETG preheat 250 C** (was 230) to match the Prusament PETG profile. `-DSTOCK_PET_TEMP` keeps 230 C (the `_stock_temps` hex files). | on | 0 |
 | **`M503` fixes for OctoPrint's "Marlin EEPROM Editor"**: stealth tables are printed before normal ones so saving cannot overwrite normal-mode limits; junction deviation, Linear Advance K and shaping are reported. | on | +0.2 KB |
 | **Input shaping (ZV)**, `M593 F<hz> [D<zeta>] [X\|Y]`, `F0` = off. Experimental, see below. | off at boot | +5.1 KB flash, +0.6 KB RAM |
 | **Planner: skip unchanged trapezoid recalculation.** The planner redid slow 32-bit divisions for queued blocks whose result had not changed. Same output, about 11 to 21 % less time per G-code line when many moves are queued; only matters for dense/curvy G-code. | on | +76 B |
@@ -101,7 +102,7 @@ implementation is reworked for Prusa's stepper interrupt (`Firmware/input_shapin
 
 ## Building
 
-Add `-DNO_MMU=ON` to the CMake configure step for the build without MMU code. Without it the build is identical
+Build flags (pass the `-D` ones through `-DCUSTOM_COMPILE_OPTIONS="..."`, space separated): `-DNO_INPUT_SHAPING` (leave shaping out), `-DSTOCK_PET_TEMP` (230 C PETG preheat). Add `-DNO_MMU=ON` to the CMake configure step for the build without MMU code. Without it the build is identical
 to before (checked by comparing hex files).
 
 Follow the upstream instructions in `README.md` (`utils/bootstrap.py`, then CMake). For the diagnostic build add
