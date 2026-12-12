@@ -1,11 +1,8 @@
 contact_links:
-  - name: Do you need Support?
-    url: https://help.prusa3d.com/article/customer-support_2287
-    about: If you are not sure whether what you are reporting is a bug, please contact our support team first. We are providing full 24/7 customer support.
-  - name: Knowledge Base
+  - name: Problem with Prusa's official firmware, or printer hardware support?
     url: https://help.prusa3d.com/
-    about: We have a comprehensive help documentation that could be helpful for troubleshooting.
-  - name: Prusa Forum
-    url: https://forum.prusa3d.com/
-    about: Please get in touch on our Prusa Forum! (Not an official support channel)
+    about: This is an unofficial community fork. Prusa Research does not support it and does not read these issues. For stock firmware or hardware problems use Prusa's help pages.
+  - name: Bug that also happens on Prusa's stock firmware
+    url: https://github.com/prusa3d/Prusa-Firmware/issues
+    about: If you can reproduce it on an official Prusa build, report it upstream instead.
 blank_issues_enabled: false

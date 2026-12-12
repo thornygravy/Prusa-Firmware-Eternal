@@ -37,7 +37,7 @@ body:
     attributes:
       label: Firmware versions
       description: |
-        If you're using a custom firmware (not downloaded from Prusa), please note that!
+        Give the exact version shown on the printer (Support -> Firmware version / the hex file name you flashed). This fork is not Prusa's firmware, so please do not report its bugs to Prusa.
       placeholder: '3.14.0, 3.12.0-RC1, 3.14.0 and 3.0.2...'
     validations:
       required: true
@@ -93,4 +93,4 @@ body:
         - **video** or **photos** of the issue happening
 
         **Crash dump: Do not share the file publicly**, as the crash dump contains a raw snapshot of the printer's memory and may include unencrypted sensitive information.
-        Please send the crash dump file to Prusa by emailing it to reports@prusa3d.com and referencing this issue. In reply to the email, you will be automatically assigned a reference code to be mentioned in the issue. Sharing this file is important and helps us investigate the bug.
+        Do not email it to Prusa: this is not their firmware. Say in the issue that you have one and the maintainer will tell you how to share it privately.

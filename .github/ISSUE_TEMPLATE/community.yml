@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: >
-        Prusa Research will NOT follow up these issues!
+        Prusa Research will NOT follow up these issues (they do not follow up on anything in this fork).
         The maintainers of the "Community made" feature should/will react.
 
         Please, before you create a new "Community made" ticket, please make sure you searched in open and closed issues and couldn't find anything that matches.

@@ -13,13 +13,15 @@ Base: upstream commit `f3e0dfd` (the 3.14.1 release plus 59 later upstream commi
 
 ## Which file should I flash?
 
-| File | What it is |
+| File (`MK3S+_custom_...hex`) | What it is |
 |---|---|
-| `MK3S+_custom_no_shaping.hex` | Everything below **except** input shaping. Start here. |
-| `MK3S+_custom_SHAPING_experimental.hex` | The same plus experimental input shaping (off at boot). |
-| `MK3S+_custom_DIAGNOSTIC.hex` | Shaping build plus the ISR load meter and stack monitor, for testing. |
-| `MK3S+_custom_no_shaping_stock_temps.hex`, `..._no_shaping_noMMU_stock_temps.hex` | The no-shaping builds with Prusa's original PETG preheat (230 C instead of 250 C). Built with `-DSTOCK_PET_TEMP`; other combinations can be built the same way. |
-| `..._noMMU.hex` variants | The same builds with all MMU2/MMU3 code compiled out (about 20 KB smaller). Only for printers **without** an MMU. |
+| `no_shaping` | Everything below **except** input shaping. **Start here** if you use an MMU. |
+| `no_shaping_noMMU` | The same with all MMU2/MMU3 code removed (about 20 KB smaller). Only for printers **without** an MMU. |
+| `no_shaping_stock_temps`, `no_shaping_noMMU_stock_temps` | The same two builds with Prusa's original PETG preheat (230 C instead of 250 C). |
+| `SHAPING_experimental`, `SHAPING_experimental_noMMU` | The same plus experimental input shaping (off at boot). |
+| `DIAGNOSTIC` | Shaping build plus the ISR load meter and stack monitor, for testing only. |
+
+Other combinations can be built with the flags under "Building".
 
 English only (these are the single-language builds). Settings are kept in the printer's EEPROM and flashing does
 not normally erase them, but run an `M503` and note your values first.
@@ -55,8 +57,9 @@ implementation is reworked for Prusa's stepper interrupt (`Firmware/input_shapin
   stored while it is off, so a printer that never used it is unchanged. You can also keep it in the start G-code.
   Find your frequency with a ringing tower; matching it within about 10 % matters.
 * Never applied while homing or probing, and unshaped moves wait for pending echoes.
-* **To leave it out of the firmware completely**, comment out `#define INPUT_SHAPING` in `Firmware/Configuration_adv.h`.
-  That build was checked to be byte-identical to a build without the code.
+* **To leave it out of the firmware completely**, build with `-DNO_INPUT_SHAPING` (or comment out
+  `#define INPUT_SHAPING` in `Firmware/Configuration_adv.h`). That build was checked to be byte-identical to a build
+  without the code.
 * CPU: it adds roughly 15 to 20 points of stepper-interrupt load. In the emulator, 200 mm/s moves went from about 36 %
   to 48 % average load, with a few missed 8 us deadlines at top speed. Use the diagnostic build and read the numbers on
   your own printer before relying on it.
@@ -74,8 +77,8 @@ implementation is reworked for Prusa's stepper interrupt (`Firmware/input_shapin
   "never shaped while homing" path is **not** verified.
 * The planner shortcut has a self-test build (`-DPLANNER_TRAPEZOID_SELFTEST`): 327 skipped recalculations over a
   random stress, zero mismatches.
-* **Real-printer testing: add your results here.** At the time of writing the author had just started a first long
-  print on the no-shaping build. Nothing here should be called "proven on hardware" until that is filled in.
+* Real-printer testing so far is one MK3S+ (reported by the fork owner); the results are listed below. Nothing
+  else should be called "proven on hardware". A 10 hour print on the `no_shaping` build finished without problems.
 * Settings that stick, `M290` and the capability lines: tested in the emulator only. Stored values survive a restart
   and come back at boot; `M502` resets, `M501` restores, and `M502` + `M500` erases the entry (EEPROM then equals a
   printer that never used it, apart from the stock thermal-model defaults that `M502` + `M500` always write).
@@ -102,12 +105,16 @@ implementation is reworked for Prusa's stepper interrupt (`Firmware/input_shapin
 
 ## Building
 
-Build flags (pass the `-D` ones through `-DCUSTOM_COMPILE_OPTIONS="..."`, space separated): `-DNO_INPUT_SHAPING` (leave shaping out), `-DSTOCK_PET_TEMP` (230 C PETG preheat). Add `-DNO_MMU=ON` to the CMake configure step for the build without MMU code. Without it the build is identical
-to before (checked by comparing hex files).
+See `README.md` for the full setup (`utils/bootstrap.py`, then CMake). Keep the full git history when you clone: the
+version number is the commit count, and a shallow clone prints a too-small one.
 
-Follow the upstream instructions in `README.md` (`utils/bootstrap.py`, then CMake). For the diagnostic build add
-`-DCUSTOM_COMPILE_OPTIONS="-DDEBUG_ISR_LOAD -DDEBUG_STACK_MONITOR"` to the CMake configure step.
-A full git history is needed so the commit-count version number is right (a shallow clone prints a too-small number).
+Fork options:
+
+* `-DNO_MMU=ON` (CMake option): build without MMU code. Without it the build is identical to before (checked by
+  comparing hex files).
+* Through `-DCUSTOM_COMPILE_OPTIONS="..."` (space separated): `-DNO_INPUT_SHAPING` leaves shaping out,
+  `-DSTOCK_PET_TEMP` keeps the 230 C PETG preheat, and `-DDEBUG_ISR_LOAD -DDEBUG_STACK_MONITOR` gives the diagnostic
+  build.
 
 ## Credits and license
 
