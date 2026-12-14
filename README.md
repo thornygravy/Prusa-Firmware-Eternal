@@ -28,7 +28,7 @@ by Scott Lahteine (@thinkyhead) et al. Like them it is distributed under the [GN
 **Target printer:** MK3S / MK3S+ (the `MK3S` variant, English only). Other variants in the tree (MK3, MK2.5/S, ...)
 come from upstream and have not been built or tested here.
 
-## What is different from Prusa's firmware
+## New Features
 
 | Change | Default |
 |---|---|
