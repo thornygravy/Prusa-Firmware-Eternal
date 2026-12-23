@@ -105,7 +105,7 @@ implementation is reworked for Prusa's stepper interrupt (`Firmware/input_shapin
 
 ## Building
 
-See `README.md` for the full setup (`utils/bootstrap.py`, then CMake). Keep the full git history when you clone: the
+See [build_instructions.md](build_instructions.md) for the full setup (`utils/bootstrap.py`, then CMake). Keep the full git history when you clone: the
 version number is the commit count, and a shallow clone prints a too-small one.
 
 Fork options:
