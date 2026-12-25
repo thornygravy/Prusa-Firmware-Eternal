@@ -20,6 +20,10 @@ jobs:
         submodules: true
         fetch-depth: 0   # the version number is the commit count
 
+    - name: Fetch upstream version tag
+      # the fork has no tags; the build derives its version number from Prusa's t3.14.1 tag
+      run: git fetch --no-tags https://github.com/prusa3d/Prusa-Firmware 'refs/tags/t3.14.1:refs/tags/t3.14.1'
+
     - name: Cache Dependencies
       uses: actions/cache@v4
       with:

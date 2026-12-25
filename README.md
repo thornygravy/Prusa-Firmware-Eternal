@@ -38,6 +38,7 @@ come from upstream and have not been built or tested here.
 | **Junction deviation** (`M205 J`) | off |
 | **Settings that stick**: `M500`/`M501`/`M502` also handle junction deviation and input shaping | on |
 | **`M290 Z`** live babystep from G-code | on |
+| **Cool nozzle during mesh bed leveling** (`M594 S170` or Settings, Mesh bed leveling), restores and waits afterwards | off |
 | **Experimental ZV input shaping** (`M593`) | off at boot |
 | **No-MMU build**: all MMU code removed, about 20 KB smaller | separate hex files |
 | **"Print from host"** menu entry for OctoPrint (replaces "Set Ready") | on |

@@ -2581,6 +2581,44 @@ static void gcode_G28(bool home_x_axis, bool home_y_axis, bool home_z_axis)
 }
 
 
+// Optional "cool nozzle during mesh bed leveling": while G80 probes the bed, a hot nozzle that is
+// not extruding oozes onto the bed. If enabled (M594 or Settings -> Mesh bed leveling -> Cool nozzle)
+// and the nozzle target is higher than the configured temperature, the target is lowered for the
+// duration of G80 and restored afterwards, then the heater is waited for like M109 would.
+static uint8_t mbl_cool_temp_get()
+{
+    const uint8_t t = eeprom_read_byte(reinterpret_cast<uint8_t*>(EEPROM_CUSTOM_MBL_COOL_TEMP));
+    return (t >= 100 && t <= 200) ? t : 0;
+}
+
+struct MblNozzleCooler {
+    int saved = 0;   // original nozzle target, 0 if nothing was changed
+    int lowered = 0; // the target we set
+
+    MblNozzleCooler()
+    {
+        const uint8_t t = mbl_cool_temp_get();
+        if (t == 0 || target_temperature[0] <= t) return;
+        // The old PINDA temperature calibration path extrudes (unretract) while leveling: keep the nozzle hot then.
+        if (eeprom_read_byte((uint8_t *)EEPROM_TEMP_CAL_ACTIVE) && calibration_status_pinda()) return;
+        saved = target_temperature[0];
+        lowered = t;
+        setTargetHotend(t);
+    }
+
+    ~MblNozzleCooler()
+    {
+        // Only restore if nothing else (print stop, M104, ...) changed the target in the meantime.
+        if (saved == 0 || target_temperature[0] != lowered) return;
+        setTargetHotend(saved);
+        if (planner_aborted) return;
+        LCD_MESSAGERPGM(_T(MSG_HEATING));
+        target_direction = true;
+        wait_for_heater(_millis(), active_extruder);
+        LCD_MESSAGERPGM(_T(MSG_HEATING_COMPLETE));
+    }
+};
+
 // G80 - Automatic mesh bed leveling
 static void gcode_G80()
 {
@@ -2617,6 +2655,8 @@ static void gcode_G80()
     }
     run = false;
 #endif //PINDA_THERMISTOR
+
+    MblNozzleCooler nozzle_cooler; // restores the nozzle temperature on every exit path below
 
     uint8_t nMeasPoints = eeprom_read_byte((uint8_t*)EEPROM_MBL_POINTS_NR);
     if (uint8_t codeSeen = code_seen('N'), value = code_value_uint8(); codeSeen && (value == 7 || value == 3))
@@ -3598,6 +3638,7 @@ static void extended_capabilities_report()
     // Community fork: reported only when compiled in, so hosts can tell what this build can do
 #ifdef BABYSTEPPING
     cap_line(PSTR("BABYSTEPPING"), 1); // M290 Z
+    cap_line(PSTR("MBL_COOL_NOZZLE"), 1); // M594
 #endif
 #ifdef JUNCTION_DEVIATION
     cap_line(PSTR("JUNCTION_DEVIATION"), 1); // M205 J
@@ -6249,6 +6290,39 @@ void process_commands()
 #ifdef JUNCTION_DEVIATION
       if(code_seen('J')) junction_deviation = max(code_value(), 0.f);
 #endif
+    }
+    break;
+
+    /*!
+    ### M594 - Cool nozzle during mesh bed leveling <a href="https://github.com/thornygravy/Prusa-Firmware-Eternal/blob/MK3/CUSTOM_CHANGES.md">M594: Cool nozzle during mesh bed leveling</a>
+    Community addition. While `G80` probes the bed, the nozzle target is lowered to this temperature (if it was higher)
+    so a hot nozzle does not ooze onto the bed. Afterwards the old target is restored and the printer waits for it
+    before going on, like `M109`.
+
+    #### Usage
+
+        M594 [ S ]
+
+    #### Parameters
+    - `S` - temperature in degrees C, 100 to 200. `S0` turns the feature off (default).
+
+    Without `S` the current setting is reported. The setting is stored in EEPROM immediately.
+    */
+    case 594:
+    {
+        if (code_seen('S')) {
+            const int16_t t = code_value_short();
+            if (t != 0 && (t < 100 || t > 200)) {
+                SERIAL_ECHO_START;
+                SERIAL_ECHOLNPGM("M594: S must be 0 or 100..200");
+                break;
+            }
+            eeprom_update_byte_notify(reinterpret_cast<uint8_t*>(EEPROM_CUSTOM_MBL_COOL_TEMP), t ? static_cast<uint8_t>(t) : 0xFF);
+        }
+        SERIAL_ECHO_START;
+        SERIAL_ECHOPGM("MBL nozzle cooling: ");
+        const uint8_t t = mbl_cool_temp_get();
+        if (t) { SERIAL_ECHO((int)t); SERIAL_ECHOLNPGM(" C"); } else SERIAL_ECHOLNPGM("off");
     }
     break;
 

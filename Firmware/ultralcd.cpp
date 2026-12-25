@@ -5577,6 +5577,18 @@ static void mbl_mesh_toggle() {
 	eeprom_update_byte_notify((uint8_t*)EEPROM_MBL_POINTS_NR, mesh_nr);
 }
 
+static void mbl_cool_nozzle_toggle() {
+	uint8_t t = eeprom_read_byte((uint8_t*)EEPROM_CUSTOM_MBL_COOL_TEMP);
+	if (t < 100 || t > 200) t = 0;
+	switch (t) {
+		case 0: t = 150; break;
+		case 150: t = 170; break;
+		case 170: t = 190; break;
+		default: t = 0; break;
+	}
+	eeprom_update_byte_notify((uint8_t*)EEPROM_CUSTOM_MBL_COOL_TEMP, t ? t : 0xFF);
+}
+
 static void mbl_probe_nr_toggle() {
 	uint8_t mbl_z_probe_nr = eeprom_read_byte((uint8_t*)EEPROM_MBL_PROBE_NR);
 	switch (mbl_z_probe_nr) {
@@ -5613,6 +5625,14 @@ static void lcd_mesh_bed_leveling_settings()
 	sToggle[1] = 0;
 	MENU_ITEM_TOGGLE(_T(MSG_Z_PROBE_NR), sToggle, mbl_probe_nr_toggle);
 	MENU_ITEM_TOGGLE_P(_T(MSG_MAGNETS_COMP), (points_nr == 7) ? (magnet_elimination ? _T(MSG_ON): _T(MSG_OFF)) : _T(MSG_NA), mbl_magnets_elimination_toggle);
+	{
+		uint8_t cool = eeprom_read_byte((uint8_t*)EEPROM_CUSTOM_MBL_COOL_TEMP);
+		if (cool < 100 || cool > 200) cool = 0;
+		char sCool[5];
+		if (cool) { sCool[0] = '0' + cool / 100; sCool[1] = '0' + (cool / 10) % 10; sCool[2] = '0' + cool % 10; sCool[3] = 0; }
+		else { strcpy_P(sCool, _T(MSG_OFF)); }
+		MENU_ITEM_TOGGLE(PSTR("Cool nozzle"), sCool, mbl_cool_nozzle_toggle);
+	}
 	MENU_END();
 }
 
