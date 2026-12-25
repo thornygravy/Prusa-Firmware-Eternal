@@ -1,0 +1,81 @@
+name: release
+
+# Manual: Actions tab -> "release" -> Run workflow.
+# Builds the hex files from the selected branch, creates the tag v3.14.1-<commit count>,
+# and publishes a GitHub release with docs/RELEASE_NOTES.md as its text.
+on:
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: "Mark the release as a pre-release"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Setup dependencies
+      run: |
+          sudo apt-get update
+          sudo apt-get install cmake ninja-build python3-pyelftools python3-regex python3-polib
+
+    - uses: actions/checkout@v4
+      with:
+        submodules: true
+        fetch-depth: 0   # the version number is the commit count
+
+    - name: Cache Dependencies
+      uses: actions/cache@v4
+      with:
+          path: ".dependencies"
+          key: "build-deps-1_0_0-linux"
+
+    - name: Setup build dependencies
+      run: ./utils/bootstrap.py
+
+    - name: Cache permissions
+      run: sudo chmod -R 744 .dependencies
+
+    - name: Build all variants
+      run: |
+          set -e
+          VERSION="3.14.1-$(git rev-list --count HEAD)"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          mkdir -p out
+          # name | extra cmake args | compile options
+          build() {
+            name="$1"; mmu="$2"; opts="$3"
+            d="build_$name"; mkdir "$d"
+            ( cd "$d"
+              cmake .. -G Ninja -DCMAKE_TOOLCHAIN_FILE="../cmake/AvrGcc.cmake" -DCMAKE_BUILD_TYPE=Release \
+                -DFW_VARIANTS=MK3S $mmu -DCUSTOM_COMPILE_OPTIONS="$opts"
+              ninja MK3S_ENGLISH )
+            hex=$(find "$d" -maxdepth 1 -name '*ENGLISH.hex' | head -n1)
+            test -n "$hex"
+            cp "$hex" "out/MK3S+_custom_${name}.hex"
+          }
+          build no_shaping                      ""               "-DNO_INPUT_SHAPING"
+          build no_shaping_noMMU                "-DNO_MMU=ON"    "-DNO_INPUT_SHAPING"
+          build no_shaping_stock_temps          ""               "-DNO_INPUT_SHAPING -DSTOCK_PET_TEMP"
+          build no_shaping_noMMU_stock_temps    "-DNO_MMU=ON"    "-DNO_INPUT_SHAPING -DSTOCK_PET_TEMP"
+          build SHAPING_experimental            ""               ""
+          build SHAPING_experimental_noMMU      "-DNO_MMU=ON"    ""
+          build DIAGNOSTIC                      ""               "-DDEBUG_ISR_LOAD -DDEBUG_STACK_MONITOR"
+          ls -l out
+
+    - name: Publish release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PRE: ${{ inputs.prerelease }}
+      run: |
+          set -e
+          sed "s/3\.14\.1-[0-9]\{4,5\}/$VERSION/g" docs/RELEASE_NOTES.md > notes.md
+          flags=""; [ "$PRE" = "true" ] && flags="--prerelease"
+          gh release create "v$VERSION" out/*.hex $flags \
+            --target "$GITHUB_SHA" \
+            --title "Eternal $VERSION" \
+            --notes-file notes.md
