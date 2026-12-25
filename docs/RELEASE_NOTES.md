@@ -22,6 +22,7 @@ Run `M503` and keep the output before you flash. Settings normally survive flash
 - **Marlin-style `M503`/`M500` fixes** for OctoPrint's Marlin EEPROM Editor.
 - **Junction deviation** (`M205 J`), off by default (`J0` is the stock jerk logic).
 - **Settings that stick**: `M500` stores junction deviation and input shaping, `M501` reads them back, `M502` resets them. Stored in EEPROM bytes the stock map lists as free; nothing is written if you don't use them.
+- **Cool nozzle during mesh bed leveling** (`M594 S<C>` or Settings -> Mesh bed leveling -> Cool nozzle), off by default. Lowers the nozzle target while the bed is probed, then restores it and waits for it.
 - **`M290 Z<mm>`** live babystep from G-code, same offset and limits as the menu.
 - **`M115` capability lines** for the community features.
 - **Linear Advance K** in the Tune menu, **"Print from host"** (`//action:start`) for OctoPrint, PETG preheat 250 C (the `_stock_temps` files keep 230 C).
@@ -36,7 +37,7 @@ On a real MK3S+ (one printer):
 - EEPROM backup, verify, restore and undo restore, and the OctoPrint EEPROM Editor.
 - A 10 hour print on the no-shaping build, and 3 to 4 prints on the first no-MMU build (3.14.1-8302): menus, filament unload, no MMU entries.
 
-In the AVR emulator only (not yet on a printer): stored settings, `M290`, the `M115` lines, the newest builds (3.14.1-8317), the planner change, and input shaping.
+In the AVR emulator only (not yet on a printer): stored settings, the `M594` setting (not the leveling itself, which needs heaters and the probe), `M290`, the `M115` lines, the newest builds (3.14.1-8317), the planner change, and input shaping.
 
 **Not tested at all:** input shaping on a printer (start with the diagnostic build and read the load figures), crash detection, Power Panic, other printer variants.
 
