@@ -42,6 +42,7 @@ come from upstream and have not been built or tested here.
 | **Experimental ZV input shaping** (`M593`) | off at boot |
 | **No-MMU build**: all MMU code removed, about 20 KB smaller | separate hex files |
 | **"Print from host"** menu entry for OctoPrint (replaces "Set Ready") | on |
+| **Status line says `Printing` / `Paused` / `Busy` / `Idle`** instead of "Prusa i3 MK3S OK." | on |
 | **Linear Advance K** in the Tune menu | on |
 | **PETG preheat 250 C** (stock is 230 C) | on, `_stock_temps` files keep 230 C |
 | Planner speedup, small bug fixes, extra `M115` capability lines | on |

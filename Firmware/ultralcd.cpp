@@ -81,6 +81,9 @@ static LongTimer lcd_status_message_timeout;
 static uint8_t lcd_status_message_level;
 static uint8_t lcd_status_message_idx = 0;
 static char lcd_status_message[LCD_WIDTH + 1];
+// True while the status line holds the idle "welcome" text. It is then replaced by what the printer is doing
+// (Printing / Paused / Busy / Idle) when the status screen is drawn.
+static bool lcd_status_is_default = true;
 
 /* !Configuration settings */
 
@@ -518,6 +521,14 @@ void lcdui_print_time(void)
 //! @Brief Print status line on status screen
 void lcdui_print_status_line(void) {
     static uint8_t heating_status_counter;
+
+    if (lcd_status_is_default && _millis() > 5000) { // keep the printer name visible for a few seconds after boot
+        const char* state = printingIsPaused() ? PSTR("Paused") : printJobOngoing() ? PSTR("Printing") : printer_active() ? PSTR("Busy") : PSTR("Idle");
+        if (strcmp_P(lcd_status_message, state)) {
+            strncpy_P(lcd_status_message, state, LCD_WIDTH);
+            lcd_status_message_idx = 0;
+        }
+    }
     if (heating_status != HeatingStatus::NO_HEATING) { // If heating flag, show progress of heating
         heating_status_counter++;
         if (heating_status_counter > 13) {
@@ -7245,6 +7256,7 @@ static bool lcd_message_check(uint8_t priority)
 
 static void lcd_updatestatus(const char *message, bool progmem = false)
 {
+    lcd_status_is_default = progmem && (message == MSG_WELCOME);
     if (progmem)
         strncpy_P(lcd_status_message, message, LCD_WIDTH);
     else
@@ -7268,12 +7280,14 @@ void lcd_setstatus(const char* message)
 void lcd_insert_char_into_status(uint8_t position, const char message)
 {
     if (position > LCD_WIDTH - 1) return;
+    lcd_status_is_default = false;
     lcd_status_message[position] = message;
     lcd_draw_update = 1; // force redraw
 }
 
 void lcd_clearstatus()
 {
+    lcd_status_is_default = false;
     memset(lcd_status_message, 0, sizeof(lcd_status_message));
     lcd_status_message_idx = 0;
 }

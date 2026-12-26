@@ -23,6 +23,7 @@ Run `M503` and keep the output before you flash. Settings normally survive flash
 - **Junction deviation** (`M205 J`), off by default (`J0` is the stock jerk logic).
 - **Settings that stick**: `M500` stores junction deviation and input shaping, `M501` reads them back, `M502` resets them. Stored in EEPROM bytes the stock map lists as free; nothing is written if you don't use them.
 - **Cool nozzle during mesh bed leveling** (`M594 S<C>` or Settings -> Mesh bed leveling -> Cool nozzle), off by default. Lowers the nozzle target while the bed is probed, then restores it and waits for it.
+- **Status line** shows `Printing` / `Paused` / `Busy` / `Idle` instead of "Prusa i3 MK3S OK.".
 - **`M290 Z<mm>`** live babystep from G-code, same offset and limits as the menu.
 - **`M115` capability lines** for the community features.
 - **Linear Advance K** in the Tune menu, **"Print from host"** (`//action:start`) for OctoPrint, PETG preheat 250 C (the `_stock_temps` files keep 230 C).
